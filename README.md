@@ -73,9 +73,15 @@ $ inboxtriage eval labelled.jsonl --offline
     "billing": { "precision": 1.0, "recall": 1.0, "f1": 1.0, "support": 1 },
     "how-to": { "precision": 1.0, "recall": 1.0, "f1": 1.0, "support": 1 }
   },
-  "fallbacks": 2
+  "fallbacks": 2,
+  "confusion": {
+    "billing": { "billing": 1 },
+    "how-to": { "how-to": 1 }
+  }
 }
 ```
+
+`confusion` shows, for each true category, what the emails were classified as, so you can see which categories get mixed up.
 
 Run it once with `--offline` to get the baseline, then with the model. `fallbacks` counts the emails the keyword rules answered, either because the model's reply was unusable or because no model was used.
 
