@@ -161,6 +161,24 @@ def test_cli_run_and_eval_offline(tmp_path, capsys):
     assert inboxtriage.main(["run", str(tmp_path / "missing.jsonl"), "--offline"]) == 2
 
 
+def mailbox(tmp_path):
+    rows = [
+        {"id": "a", "subject": "Charged twice", "body": "Please refund the duplicate charge."},
+        {"id": "b", "subject": "Question", "body": "How do I add a teammate?"},
+        {"id": "c", "subject": "Hello", "body": "Buy backlinks, click here"},
+    ]
+    path = tmp_path / "mail.jsonl"
+    path.write_text("\n".join(json.dumps(row) for row in rows))
+    return str(path)
+
+
+def test_min_priority_hides_less_urgent_mail(tmp_path, capsys):
+    assert inboxtriage.main(["run", mailbox(tmp_path), "--offline", "--json", "--min-priority", "normal"]) == 0
+    assert [r["id"] for r in json.loads(capsys.readouterr().out)] == ["a", "b"]
+    assert inboxtriage.main(["run", mailbox(tmp_path), "--offline", "--min-priority", "urgent"]) == 0
+    assert len(capsys.readouterr().out.splitlines()) == 2  # header and one row
+
+
 def test_no_api_key_means_no_model():
     assert inboxtriage.model_from_env({}) is None
     assert callable(inboxtriage.model_from_env({"INBOXTRIAGE_API_KEY": "test", "INBOXTRIAGE_MODEL": "some-model"}))
