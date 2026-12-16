@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "inboxtriage"
+version = "0.1.0"
+description = "Sort a support inbox with an LLM, and measure how well it does."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+inboxtriage = "inboxtriage:main"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+py-modules = ["inboxtriage"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
