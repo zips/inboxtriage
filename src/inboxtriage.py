@@ -240,6 +240,7 @@ class Scores:
     priority_accuracy: float
     per_category: dict[str, dict[str, float]]  # precision, recall, f1, support
     fallbacks: int  # emails the model could not answer
+    confusion: dict[str, dict[str, int]]  # expected category -> predicted category -> count
 
 
 def evaluate(results: Iterable[Triage], labels: dict[str, dict[str, str]]) -> Scores:
@@ -251,8 +252,10 @@ def evaluate(results: Iterable[Triage], labels: dict[str, dict[str, str]]) -> Sc
     predicted: Counter[str] = Counter()
     actual: Counter[str] = Counter()
     priority_hits = 0
+    confusion: dict[str, Counter[str]] = {}
     for result in results:
         expected = labels[result.id]
+        confusion.setdefault(expected["category"], Counter())[result.category] += 1
         predicted[result.category] += 1
         actual[expected["category"]] += 1
         if result.category == expected["category"]:
@@ -273,6 +276,7 @@ def evaluate(results: Iterable[Triage], labels: dict[str, dict[str, str]]) -> Sc
         priority_accuracy=round(priority_hits / len(results), 3),
         per_category=per_category,
         fallbacks=sum(1 for r in results if r.source == "rules"),
+        confusion={expected: dict(sorted(row.items())) for expected, row in sorted(confusion.items())},
     )
 
 
