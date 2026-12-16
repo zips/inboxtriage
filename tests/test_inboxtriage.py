@@ -128,6 +128,7 @@ def test_evaluate_reports_accuracy_and_per_category_scores():
     assert scores.per_category["bug"] == {"precision": 1.0, "recall": 0.5, "f1": 0.667, "support": 2}
     assert scores.per_category["billing"] == {"precision": 0.5, "recall": 1.0, "f1": 0.667, "support": 1}
     assert "spam" not in scores.per_category
+    assert scores.confusion == {"billing": {"billing": 1}, "bug": {"billing": 1, "bug": 1}, "sales": {"sales": 1}}
 
 
 def test_evaluate_needs_matching_labels():
