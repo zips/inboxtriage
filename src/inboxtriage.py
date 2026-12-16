@@ -9,6 +9,8 @@ library only.
 from __future__ import annotations
 
 import argparse
+import csv
+import io
 import json
 import os
 import re
@@ -316,12 +318,23 @@ def to_table(results: list[Triage]) -> str:
     return "\n".join("  ".join(cell.ljust(widths[i]) if i < 4 else cell for i, cell in enumerate(row)) for row in rows) + "\n"
 
 
+def to_csv(results: list[Triage]) -> str:
+    """Spreadsheet-ready output, one row per email, most urgent first."""
+    out = io.StringIO()
+    writer = csv.writer(out, lineterminator="\n")
+    writer.writerow(["id", "priority", "category", "needs_human", "source", "summary", "draft"])
+    for r in sorted(results, key=lambda r: PRIORITIES.index(r.priority)):
+        writer.writerow([r.id, r.priority, r.category, "yes" if r.needs_human else "no", r.source, r.summary, r.draft])
+    return out.getvalue()
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="inboxtriage", description="Sort a support inbox with an LLM.")
     parser.add_argument("command", choices=("run", "eval"), help="run: triage the mail. eval: score against labels")
     parser.add_argument("path", type=Path, help="folder of .eml files, or a .jsonl file")
     parser.add_argument("--offline", action="store_true", help="use the keyword rules only; send nothing anywhere")
     parser.add_argument("--json", action="store_true", help="print JSON instead of a table")
+    parser.add_argument("--csv", action="store_true", help="print CSV instead of a table")
     parser.add_argument("--min-priority", choices=PRIORITIES, default="low", help="run: show only mail at this priority or above")
     parser.add_argument("--version", action="version", version=__version__)
     args = parser.parse_args(argv)
@@ -346,6 +359,8 @@ def main(argv: list[str] | None = None) -> int:
         shown = [r for r in results if PRIORITIES.index(r.priority) <= floor]
         if args.json:
             print(json.dumps([asdict(r) for r in shown], indent=2))
+        elif args.csv:
+            sys.stdout.write(to_csv(shown))
         else:
             sys.stdout.write(to_table(shown))
     return 0

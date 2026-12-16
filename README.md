@@ -50,6 +50,7 @@ inboxtriage run ./inbox                 # a folder of .eml files
 inboxtriage run mail.jsonl --json       # or JSON Lines: {"id", "from", "subject", "body"}
 inboxtriage run ./inbox --offline       # keyword rules only; nothing leaves the machine
 inboxtriage run ./inbox --min-priority high   # show only urgent and high
+inboxtriage run ./inbox --csv > triage.csv    # open in a spreadsheet
 ```
 
 Categories: `billing`, `bug`, `how-to`, `account`, `sales`, `spam`, `other`.
