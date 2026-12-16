@@ -179,6 +179,17 @@ def test_min_priority_hides_less_urgent_mail(tmp_path, capsys):
     assert len(capsys.readouterr().out.splitlines()) == 2  # header and one row
 
 
+def test_csv_output_is_sorted_and_quoted(tmp_path, capsys):
+    import csv
+    import io
+
+    assert inboxtriage.main(["run", mailbox(tmp_path), "--offline", "--csv"]) == 0
+    rows = list(csv.DictReader(io.StringIO(capsys.readouterr().out)))
+    assert [r["id"] for r in rows] == ["a", "b", "c"] and rows[0]["needs_human"] == "yes"
+    tricky = Triage("1", "bug", "high", 'Says "it broke", twice', "", True, "model")
+    assert next(csv.reader(io.StringIO(inboxtriage.to_csv([tricky]).splitlines()[1])))[5] == 'Says "it broke", twice'
+
+
 def test_no_api_key_means_no_model():
     assert inboxtriage.model_from_env({}) is None
     assert callable(inboxtriage.model_from_env({"INBOXTRIAGE_API_KEY": "test", "INBOXTRIAGE_MODEL": "some-model"}))
