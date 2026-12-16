@@ -322,6 +322,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("path", type=Path, help="folder of .eml files, or a .jsonl file")
     parser.add_argument("--offline", action="store_true", help="use the keyword rules only; send nothing anywhere")
     parser.add_argument("--json", action="store_true", help="print JSON instead of a table")
+    parser.add_argument("--min-priority", choices=PRIORITIES, default="low", help="run: show only mail at this priority or above")
     parser.add_argument("--version", action="version", version=__version__)
     args = parser.parse_args(argv)
 
@@ -340,10 +341,13 @@ def main(argv: list[str] | None = None) -> int:
             print("inboxtriage: eval needs a .jsonl file with a category on each row.", file=sys.stderr)
             return 2
         print(json.dumps(asdict(evaluate(results, labels)), indent=2))
-    elif args.json:
-        print(json.dumps([asdict(r) for r in results], indent=2))
     else:
-        sys.stdout.write(to_table(results))
+        floor = PRIORITIES.index(args.min_priority)
+        shown = [r for r in results if PRIORITIES.index(r.priority) <= floor]
+        if args.json:
+            print(json.dumps([asdict(r) for r in shown], indent=2))
+        else:
+            sys.stdout.write(to_table(shown))
     return 0
 
 
